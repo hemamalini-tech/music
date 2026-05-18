@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEMPO // Premium Audio Gear & Curated Sound</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Configuration for customized theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            black: '#0A0A0C',
+                            dark: '#121216',
+                            card: '#181820',
+                            accent: '#8B5CF6', /* Electric Purple */
+                            accentLight: '#A78BFA',
+                            neonGreen: '#10B981',
+                            neonCyan: '#06B6D4',
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0C;
+            color: #F3F4F6;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B5CF6;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased overflow-x-hidden">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-brand-black/80 backdrop-blur-xl border-b border-white/5 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="scrollToSection('hero')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-accent to-brand-neonCyan flex items-center justify-center shadow-lg shadow-brand-accent/20">
+                        <i class="fa-solid fa-wave-square text-white text-lg"></i>
+                    </div>
+                    <span class="font-display font-bold text-2xl tracking-wider bg-gradient-to-r from-white via-neutral-200 to-brand-accent bg-clip-text text-transparent">TEMPO</span>
+                </div>
+
+                <!-- Desktop Navigation Menu -->
+                <div class="hidden md:flex items-center gap-8 font-medium">
+                    <a href="#shop" class="text-neutral-300 hover:text-white hover:underline decoration-brand-accent decoration-2 underline-offset-8 transition-all">Store</a>
+                    <a href="#synth-lab" class="text-neutral-300 hover:text-white hover:underline decoration-brand-accent decoration-2 underline-offset-8 transition-all flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-brand-neonGreen animate-pulse"></span> Synth Lab
+                    </a>
+                    <a href="#customizer" class="text-neutral-300 hover:text-white hover:underline decoration-brand-accent decoration-2 underline-offset-8 transition-all">Custom Vinyls</a>
+                    <a href="#features" class="text-neutral-300 hover:text-white hover:underline decoration-brand-accent decoration-2 underline-offset-8 transition-all">Philosophy</a>
+                </div>
+
+                <!-- Icons & Interactive Actions -->
+                <div class="flex items-center gap-4">
+                    <!-- Audio Quick Mute (Global Web Audio Init indicator) -->
+                    <button id="synth-status-btn" onclick="initAudioContext()" class="relative group hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 hover:bg-brand-accent/10 hover:border-brand-accent/30 text-xs text-neutral-400 hover:text-white transition-all duration-300">
+                        <span id="audio-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                        <span id="audio-indicator-text">Enable Synth Lab</span>
+                    </button>
+
+                    <!-- Cart Toggle Button -->
+                    <button onclick="toggleCart()" class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 hover:border-white/10 text-white transition-all cursor-pointer">
+                        <i class="fa-solid fa-shopping-bag text-lg"></i>
+                        <span id="cart-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-brand-accent text-[10px] font-bold flex items-center justify-center border border-brand-black shadow-lg scale-0 transition-transform duration-300">0</span>
+                    </button>
+
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-white/5 text-white cursor-pointer">
+                        <i id="menu-icon" class="fa-solid fa-bars-staggered text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 bg-brand-black/95 backdrop-blur-2xl">
+            <div class="px-4 pt-4 pb-6 space-y-3">
+                <a href="#shop" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl hover:bg-white/5 font-medium text-neutral-200">Store</a>
+                <a href="#synth-lab" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl hover:bg-white/5 font-medium text-neutral-200 flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-neonGreen animate-pulse"></span> Synth Lab
+                </a>
+                <a href="#customizer" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl hover:bg-white/5 font-medium text-neutral-200">Custom Vinyls</a>
+                <a href="#features" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl hover:bg-white/5 font-medium text-neutral-200">Philosophy</a>
+                <div class="pt-4 border-t border-white/5 flex flex-col gap-3">
+                    <button onclick="initAudioContext(); toggleMobileMenu();" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-brand-accent/20 border border-brand-accent/40 text-sm font-semibold text-brand-accentLight">
+                        <i class="fa-solid fa-bolt"></i> Init Synth Audio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="hero" class="relative pt-32 pb-24 md:pt-48 md:pb-40 overflow-hidden flex flex-col justify-center min-h-screen">
+        <!-- Interactive Glowing Orbs in background -->
+        <div class="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-brand-accent/15 blur-[100px] pointer-events-none animate-pulse-slow"></div>
+        <div class="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-80 h-80 rounded-full bg-brand-neonCyan/15 blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Hero Left: Pitch & CTA -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-accent/30 bg-brand-accent/10 text-xs font-semibold text-brand-accentLight mb-6 tracking-wide uppercase">
+                        <i class="fa-solid fa-sparkles animate-spin-slow"></i> Elevate Your Soundscape
+                    </div>
+                    
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.1] mb-6">
+                        The ultimate gear <br>
+                        for <span class="bg-gradient-to-r from-brand-accent via-brand-accentLight to-brand-neonCyan bg-clip-text text-transparent">Sonic Purists.</span>
+                    </h1>
+                    
+                    <p class="text-neutral-400 text-lg md:text-xl font-light mb-10 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        Handpicked vintage synthesizers, premium analog players, custom designed lathe-cut vinyl records, and studio monitor setups engineered to breathe life into every single waveform.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="#shop" class="px-8 py-4 rounded-xl bg-gradient-to-r from-brand-accent to-brand-accentLight hover:from-brand-accentLight hover:to-brand-accent hover:shadow-xl hover:shadow-brand-accent/20 text-white font-semibold transition-all flex items-center justify-center gap-2 group">
+                            Explore Catalog
+                            <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                        </a>
+                        <a href="#synth-lab" class="px-8 py-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white font-semibold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-gamepad"></i> Try the Synth Lab
+                        </a>
+                    </div>
+
+                    <!-- Trust factors / Mini stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-16 pt-10 border-t border-white/5 max-w-md mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-white">100%</div>
+                            <div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider">Analog Tuned</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-white">4.9★</div>
+                            <div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider">Audiophile Rating</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-white">24/7</div>
+                            <div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider">Pro Tech Support</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Right: Dynamic Visualizer Display Frame -->
+                <div class="lg:col-span-5 relative flex justify-center items-center">
+                    <div class="relative w-full max-w-sm aspect-square rounded-3xl bg-brand-card border border-white/10 p-6 shadow-2xl overflow-hidden group">
+                        <!-- Neon gradient rim inside border -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-brand-accent/20 via-transparent to-brand-neonCyan/20 opacity-40 group-hover:opacity-60 transition-opacity"></div>
+                        
+                        <div class="relative z-10 h-full flex flex-col justify-between">
+                            <!-- Premium Product Preview Header -->
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Now Playing Preview</span>
+                                <span class="px-2 py-0.5 rounded bg-brand-neonGreen/10 text-[10px] text-brand-neonGreen font-bold tracking-widest uppercase animate-pulse">Stereo Active</span>
+                            </div>
+
+                            <!-- Decorative Center Audio Circle/Disc -->
+                            <div class="my-auto flex flex-col items-center">
+                                <div id="hero-spinning-disc" class="w-48 h-48 rounded-full border-4 border-brand-accent/30 bg-black flex items-center justify-center shadow-2xl relative transition-all duration-1000">
+                                    <div class="w-36 h-36 rounded-full border border-neutral-800 bg-neutral-900 flex items-center justify-center">
+                                        <!-- Real Rotating Label -->
+                                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-accent to-brand-neonCyan flex items-center justify-center text-[10px] font-bold text-white uppercase tracking-wider text-center p-2 leading-tight">
+                                            TEMPO ANALOG
+                                        </div>
+                                    </div>
+                                    <!-- Play needle representation -->
+                                    <div class="absolute -top-4 -right-2 w-16 h-16 origin-top-right transform transition-all duration-500 hover:rotate-6">
+                                        <svg viewBox="0 0 100 100" class="w-full h-full text-neutral-400">
+                                            <path d="M 80,10 L 40,60 L 50,75" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+                                            <circle cx="80" cy="10" r="8" fill="#8B5CF6" />
+                                        </svg>
+                                    </div>
+                                </div>
+                                <h4 class="text-white font-display font-bold text-lg mt-6">TEMPO V-1 Synthesizer</h4>
+                                <p class="text-neutral-500 text-xs mt-1">Interactive Custom Build Console</p>
+                            </div>
+
+                            <!-- Live visualizer animation representation -->
+                            <div class="h-10 flex items-end gap-1.5 justify-center">
+                                <div class="w-1 bg-brand-accent rounded-full animate-bounce h-8" style="animation-delay: 0.1s"></div>
+                                <div class="w-1 bg-brand-accentLight rounded-full animate-bounce h-5" style="animation-delay: 0.3s"></div>
+                                <div class="w-1 bg-brand-neonCyan rounded-full animate-bounce h-9" style="animation-delay: 0.2s"></div>
+                                <div class="w-1 bg-brand-neonGreen rounded-full animate-bounce h-4" style="animation-delay: 0.5s"></div>
+                                <div class="w-1 bg-brand-accent rounded-full animate-bounce h-8" style="animation-delay: 0.4s"></div>
+                                <div class="w-1 bg-brand-accentLight rounded-full animate-bounce h-6" style="animation-delay: 0.6s"></div>
+                                <div class="w-1 bg-brand-neonCyan rounded-full animate-bounce h-7" style="animation-delay: 0.1s"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Synth Lab / Interactive Synth Preview Panel -->
+    <section id="synth-lab" class="py-24 bg-brand-dark/50 relative border-t border-b border-white/5">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-px bg-gradient-to-r from-transparent via-brand-accent to-transparent"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">EXPERIMENT WITH ANALOG OSCILLATIONS</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">The Interactive Sound Lab</h2>
+                <p class="text-neutral-400">Click to activate, play custom frequencies, and see live synthesized wave patterns rendered in real-time. Unveil true audiophile magic.</p>
+            </div>
+
+            <!-- Synth Dashboard Container -->
+            <div class="bg-brand-card border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl max-w-4xl mx-auto">
+                
+                <!-- Synth Controls & State -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-8 pb-6 border-b border-white/5">
+                    
+                    <!-- Sound Profile Selector -->
+                    <div class="md:col-span-6">
+                        <label class="block text-xs uppercase font-semibold text-neutral-400 mb-2.5 tracking-wider">Synth Oscillator Waveform</label>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button id="wave-sine" onclick="setWaveform('sine')" class="py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white hover:bg-brand-accent hover:border-brand-accent transition-all duration-300 flex flex-col items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-wave-square"></i> Sine
+                            </button>
+                            <button id="wave-triangle" onclick="setWaveform('triangle')" class="py-2.5 rounded-xl border border-white/10 bg-brand-accent text-xs font-semibold text-white hover:bg-brand-accent transition-all duration-300 flex flex-col items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Triangle
+                            </button>
+                            <button id="wave-sawtooth" onclick="setWaveform('sawtooth')" class="py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white hover:bg-brand-accent hover:border-brand-accent transition-all duration-300 flex flex-col items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-chart-line"></i> Sawtooth
+                            </button>
+                            <button id="wave-square" onclick="setWaveform('square')" class="py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white hover:bg-brand-accent hover:border-brand-accent transition-all duration-300 flex flex-col items-center gap-1 cursor-pointer">
+                                <i class="fa-solid fa-bars"></i> Square
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Synth Settings (Volume & Pitch Bend) -->
+                    <div class="md:col-span-6 grid grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs uppercase font-semibold text-neutral-400 tracking-wider">Volume</label>
+                                <span id="vol-display" class="text-[10px] text-brand-neonCyan font-bold">50%</span>
+                            </div>
+                            <input id="synth-vol" type="range" min="0" max="100" value="50" oninput="updateVolume(this.value)" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-accent">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-xs uppercase font-semibold text-neutral-400 tracking-wider">Attack Release</label>
+                                <span id="decay-display" class="text-[10px] text-brand-neonCyan font-bold">0.4s</span>
+                            </div>
+                            <input id="synth-release" type="range" min="10" max="150" value="40" oninput="updateRelease(this.value)" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-brand-accent">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Visualizer Screen Frame -->
+                <div class="bg-black/80 border border-white/5 rounded-2xl p-4 mb-8 flex flex-col items-center justify-center relative h-36 overflow-hidden">
+                    <canvas id="synth-visualizer" class="absolute inset-0 w-full h-full block opacity-70"></canvas>
+                    <div class="relative z-10 text-center pointer-events-none">
+                        <p id="synth-tip-text" class="text-neutral-500 text-xs tracking-wider uppercase">Press keys below to stream sound & visualize frequencies</p>
+                        <p id="curr-note-display" class="text-2xl font-display font-bold text-brand-accentLight mt-2 hidden">C4 (261.6 Hz)</p>
+                    </div>
+                </div>
+
+                <!-- Virtual Synth Keys Layout -->
+                <div class="relative">
+                    <div class="flex justify-between gap-1 sm:gap-2 select-none overflow-x-auto pb-2">
+                        <!-- Custom Notes setup -->
+                        <button onmousedown="playNote(261.63, 'C4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">C4</span>
+                        </button>
+                        <button onmousedown="playNote(293.66, 'D4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">D4</span>
+                        </button>
+                        <button onmousedown="playNote(329.63, 'E4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">E4</span>
+                        </button>
+                        <button onmousedown="playNote(349.23, 'F4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">F4</span>
+                        </button>
+                        <button onmousedown="playNote(392.00, 'G4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">G4</span>
+                        </button>
+                        <button onmousedown="playNote(440.00, 'A4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">A4</span>
+                        </button>
+                        <button onmousedown="playNote(493.88, 'B4')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">B4</span>
+                        </button>
+                        <button onmousedown="playNote(523.25, 'C5')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">C5</span>
+                        </button>
+                        <button onmousedown="playNote(587.33, 'D5')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">D5</span>
+                        </button>
+                        <button onmousedown="playNote(659.25, 'E5')" onmouseup="stopNote()" onmouseleave="stopNote()" class="flex-1 min-w-[45px] h-24 sm:h-32 bg-white rounded-lg hover:bg-neutral-100 flex flex-col justify-end p-2 border border-neutral-300 text-neutral-800 transition-colors shadow">
+                            <span class="text-xs font-bold font-display w-full text-center">E5</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Touch Device warning/helper banner -->
+                <div class="flex justify-between items-center text-xs text-neutral-500 mt-6 pt-4 border-t border-white/5">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle-info text-brand-accent"></i> Works best on modern Desktop/Mobile Chrome & Safari.</span>
+                    <button onclick="triggerQuickSynthPreview()" class="text-brand-accentLight hover:underline font-bold flex items-center gap-1">
+                        <i class="fa-solid fa-music"></i> Run Sound Check Demo
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Catalog Section / E-Commerce Shop -->
+    <section id="shop" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-4">
+                <div>
+                    <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">TEMPO BOUTIQUE STORE</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Featured Audio Equipment</h2>
+                </div>
+                
+                <!-- Filter Tabs -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterProducts('all')" id="filter-all" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-brand-accent text-white border border-brand-accent transition-all">All Products</button>
+                    <button onclick="filterProducts('hardware')" id="filter-hardware" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/5 hover:border-white/10 transition-all">Studio Hardware</button>
+                    <button onclick="filterProducts('accessories')" id="filter-accessories" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/5 hover:border-white/10 transition-all">Listening</button>
+                    <button onclick="filterProducts('vinyls')" id="filter-vinyls" class="px-5 py-2.5 rounded-full text-sm font-semibold bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/5 hover:border-white/10 transition-all">Signature Vinyls</button>
+                </div>
+            </div>
+
+            <!-- Product Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8" id="product-grid">
+                
+                <!-- Product Card 1 -->
+                <div class="product-card group relative bg-brand-card border border-white/5 hover:border-brand-accent/20 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-accent/5 flex flex-col justify-between" data-category="hardware">
+                    <div>
+                        <!-- Image Container with badges -->
+                        <div class="relative aspect-square overflow-hidden bg-neutral-900 flex items-center justify-center">
+                            <span class="absolute top-3 left-3 px-2 py-1 rounded bg-brand-accent text-[10px] font-bold text-white uppercase tracking-wider z-10">Pure Analog</span>
+                            <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=600&q=80" 
+                                 alt="TEMPO Vintage Synthesizer Console" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x600/181820/ffffff?text=Analog+Synth'">
+                        </div>
+                        <!-- Details -->
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-neutral-500 uppercase font-semibold">Synthesizers</span>
+                                <div class="flex items-center gap-1 text-[11px] text-amber-400">
+                                    <i class="fa-solid fa-star"></i> 4.9 (42 Reviews)
+                                </div>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-accentLight transition-colors">TEMPO Model-4 V1 Synth</h3>
+                            <p class="text-neutral-400 text-sm mt-2 line-clamp-2 font-light">Custom patch bay synthesizer with true analog oscillators and resonant stereo lowpass filters.</p>
+                        </div>
+                    </div>
+                    <!-- Footer Info/Actions -->
+                    <div class="p-6 pt-0 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <span class="text-xl font-bold font-display text-white">$1,499.00</span>
+                            <button onclick="addToCart(1, 'TEMPO Model-4 V1 Synth', 1499.00, 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=600&q=80')" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="product-card group relative bg-brand-card border border-white/5 hover:border-brand-accent/20 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-accent/5 flex flex-col justify-between" data-category="accessories">
+                    <div>
+                        <div class="relative aspect-square overflow-hidden bg-neutral-900 flex items-center justify-center">
+                            <span class="absolute top-3 left-3 px-2 py-1 rounded bg-neutral-800 text-[10px] font-bold text-white uppercase tracking-wider z-10">Studio Grade</span>
+                            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" 
+                                 alt="High-Fidelity Audiophile Monitor Headphones" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x600/181820/ffffff?text=Studio+Headphones'">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-neutral-500 uppercase font-semibold">Headphones</span>
+                                <div class="flex items-center gap-1 text-[11px] text-amber-400">
+                                    <i class="fa-solid fa-star"></i> 4.8 (118 Reviews)
+                                </div>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-accentLight transition-colors">AURA Pro Reference H1</h3>
+                            <p class="text-neutral-400 text-sm mt-2 line-clamp-2 font-light">Open-back professional reference monitors engineered with stellar transient response.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-0 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <span class="text-xl font-bold font-display text-white">$349.00</span>
+                            <button onclick="addToCart(2, 'AURA Pro Reference H1', 349.00, 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80')" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="product-card group relative bg-brand-card border border-white/5 hover:border-brand-accent/20 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-accent/5 flex flex-col justify-between" data-category="hardware">
+                    <div>
+                        <div class="relative aspect-square overflow-hidden bg-neutral-900 flex items-center justify-center">
+                            <span class="absolute top-3 left-3 px-2 py-1 rounded bg-brand-neonCyan text-[10px] font-bold text-black uppercase tracking-wider z-10">Best Seller</span>
+                            <img src="https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=600&q=80" 
+                                 alt="Custom Belt Drive Turntable" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x600/181820/ffffff?text=Turntable'">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-neutral-500 uppercase font-semibold">Turntables</span>
+                                <div class="flex items-center gap-1 text-[11px] text-amber-400">
+                                    <i class="fa-solid fa-star"></i> 4.9 (85 Reviews)
+                                </div>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-accentLight transition-colors">DECK One Belt-Drive Player</h3>
+                            <p class="text-neutral-400 text-sm mt-2 line-clamp-2 font-light">Direct-drive custom platter turntable offering seamless stability, ideal for audiophile playback.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-0 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <span class="text-xl font-bold font-display text-white">$599.00</span>
+                            <button onclick="addToCart(3, 'DECK One Belt-Drive Player', 599.00, 'https://images.unsplash.com/photo-1539635278303-d4002c07eae3?auto=format&fit=crop&w=600&q=80')" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="product-card group relative bg-brand-card border border-white/5 hover:border-brand-accent/20 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-accent/5 flex flex-col justify-between" data-category="vinyls">
+                    <div>
+                        <div class="relative aspect-square overflow-hidden bg-neutral-900 flex items-center justify-center">
+                            <span class="absolute top-3 left-3 px-2 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-bold uppercase tracking-wider z-10">Limited</span>
+                            <img src="https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=600&q=80" 
+                                 alt="Limited Edition Vinyl Record" 
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                 onerror="this.src='https://placehold.co/600x600/181820/ffffff?text=Limited+Vinyl'">
+                        </div>
+                        <div class="p-6">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs text-neutral-500 uppercase font-semibold">Vinyl Records</span>
+                                <div class="flex items-center gap-1 text-[11px] text-amber-400">
+                                    <i class="fa-solid fa-star"></i> 5.0 (14 Reviews)
+                                </div>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-accentLight transition-colors">Echoes of Synthetics (Vinyl LP)</h3>
+                            <p class="text-neutral-400 text-sm mt-2 line-clamp-2 font-light">Limited edition heavyweight, custom marbled pink lathe-cut pressing containing 12 exclusive synth tracks.</p>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-0 mt-auto">
+                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                            <span class="text-xl font-bold font-display text-white">$45.00</span>
+                            <button onclick="addToCart(4, 'Echoes of Synthetics (Vinyl LP)', 45.00, 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=600&q=80')" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Custom Vinyl Creator Customizer Section -->
+    <section id="customizer" class="py-24 bg-brand-dark/30 border-t border-b border-white/5 relative overflow-hidden">
+        <!-- Floating shapes behind customizer -->
+        <div class="absolute top-1/2 left-10 w-72 h-72 rounded-full bg-brand-accent/5 blur-[90px] pointer-events-none"></div>
+        <div class="absolute bottom-10 right-10 w-72 h-72 rounded-full bg-brand-neonCyan/5 blur-[90px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+                
+                <!-- Customizer Preview Canvas & Disk Model (Left) -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="text-center lg:text-left w-full mb-8 lg:hidden">
+                        <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">LATHE-CUT LAB</span>
+                        <h2 class="font-display font-bold text-3xl text-white mb-2">Build Custom Pressings</h2>
+                        <p class="text-neutral-400">Design your bespoke signature wax. Pick a colorway, set the custom center label text, and preview dynamically.</p>
+                    </div>
+
+                    <!-- Custom Record Frame -->
+                    <div class="relative w-72 h-72 sm:w-80 sm:h-80 md:w-[350px] md:h-[350px] rounded-full bg-brand-card flex items-center justify-center p-8 shadow-2xl border border-white/5">
+                        
+                        <!-- Real-time customizable dynamic vinyl disk spinning representation -->
+                        <div id="custom-vinyl-disc" class="absolute w-[85%] h-[85%] rounded-full bg-brand-black shadow-2xl flex items-center justify-center animate-spin-slow transition-all duration-500 border border-white/10" style="background-color: #0d0d0d;">
+                            
+                            <!-- Groove lines detailing (pure CSS design circles) -->
+                            <div class="absolute inset-[10%] rounded-full border border-white/5 pointer-events-none"></div>
+                            <div class="absolute inset-[20%] rounded-full border border-white/5 pointer-events-none"></div>
+                            <div class="absolute inset-[30%] rounded-full border border-white/5 pointer-events-none"></div>
+                            <div class="absolute inset-[40%] rounded-full border border-white/5 pointer-events-none"></div>
+                            
+                            <!-- Center Custom label sticker -->
+                            <div id="custom-vinyl-sticker" class="absolute w-[35%] h-[35%] rounded-full bg-brand-accent flex flex-col items-center justify-center p-2 text-center text-[8px] font-bold text-black border-2 border-brand-black transition-all duration-300">
+                                <span class="uppercase tracking-widest text-[7px]" id="vinyl-preview-genre">ELECTRONIC</span>
+                                <span class="text-[9px] text-white my-0.5 max-w-full overflow-hidden text-ellipsis truncate uppercase" id="vinyl-preview-title">MY ALBUM</span>
+                                <span class="text-[6px] text-neutral-300" id="vinyl-preview-rpm">33 RPM</span>
+                            </div>
+                            
+                            <!-- Tiny center core cutout hole -->
+                            <div class="absolute w-3.5 h-3.5 rounded-full bg-brand-black/90 border border-white/10"></div>
+                        </div>
+
+                    </div>
+                    
+                    <!-- Quick spin toggle controller -->
+                    <div class="flex items-center gap-4 mt-8">
+                        <button onclick="toggleVinylSpin()" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-white border border-white/10 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-play mr-1.5" id="vinyl-spin-icon"></i> <span id="vinyl-spin-text">Pause Rotation</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customizer Configuration Panel Options (Right) -->
+                <div class="lg:col-span-7">
+                    <div class="hidden lg:block mb-8">
+                        <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">LATHE-CUT LAB</span>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-4">Build Custom Pressings</h2>
+                        <p class="text-neutral-400">Design your bespoke signature wax. Pick a colorway, set the custom center label text, and preview dynamically.</p>
+                    </div>
+
+                    <!-- Options Grid Box -->
+                    <div class="bg-brand-card/70 border border-white/10 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
+                        
+                        <!-- Step 1: Record Color Palette Selection -->
+                        <div>
+                            <label class="block text-xs uppercase font-semibold text-neutral-400 mb-3 tracking-wider">Step 1: Choose Pressing Colorway</label>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="selectVinylColor('#0d0d0d', 'Deep Slate Black')" class="w-10 h-10 rounded-full border-2 border-brand-accent bg-[#0d0d0d] relative group" title="Deep Slate Black">
+                                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-[10px] text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Classic Black</span>
+                                </button>
+                                <button onclick="selectVinylColor('#ec4899', 'Neon Hot Pink')" class="w-10 h-10 rounded-full border-2 border-transparent bg-pink-500 relative group" title="Neon Hot Pink">
+                                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-[10px] text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Neon Hot Pink</span>
+                                </button>
+                                <button onclick="selectVinylColor('#3b82f6', 'Deep Ocean Blue')" class="w-10 h-10 rounded-full border-2 border-transparent bg-blue-500 relative group" title="Deep Ocean Blue">
+                                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-[10px] text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Ocean Blue</span>
+                                </button>
+                                <button onclick="selectVinylColor('#f59e0b', 'Sunset Translucent Amber')" class="w-10 h-10 rounded-full border-2 border-transparent bg-amber-500 relative group" title="Sunset Amber">
+                                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-[10px] text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Sunset Amber</span>
+                                </button>
+                                <button onclick="selectVinylColor('#10b981', 'Emerald Translucent')" class="w-10 h-10 rounded-full border-2 border-transparent bg-emerald-500 relative group" title="Emerald Translucent">
+                                    <span class="absolute -top-8 left-1/2 -translate-x-1/2 bg-neutral-900 text-[10px] text-white px-2 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Emerald Clear</span>
+                                </button>
+                            </div>
+                            <span class="text-neutral-500 text-xs mt-2 block" id="current-color-desc">Selected: Classic Black</span>
+                        </div>
+
+                        <!-- Step 2: Custom Label Input Text -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs uppercase font-semibold text-neutral-400 mb-2 tracking-wider">Step 2: Custom Label Text</label>
+                                <input type="text" id="vinyl-input-title" oninput="updateVinylLabel()" value="My Track Album" maxlength="15" class="w-full bg-brand-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-accent transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs uppercase font-semibold text-neutral-400 mb-2 tracking-wider">Sticker Genre Theme</label>
+                                <select id="vinyl-input-genre" onchange="updateVinylLabel()" class="w-full bg-brand-black border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-brand-accent transition-colors">
+                                    <option value="ELECTRONIC">Electronic Synth</option>
+                                    <option value="AMBIENT">Ambient Chill</option>
+                                    <option value="TECHNO">Deep Techno</option>
+                                    <option value="LOFI">Lofi Chillhop</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Sticker Custom Color Plate -->
+                        <div>
+                            <label class="block text-xs uppercase font-semibold text-neutral-400 mb-3 tracking-wider">Step 3: Sticker Background Palette</label>
+                            <div class="flex gap-2">
+                                <button onclick="selectStickerBg('#8B5CF6')" class="px-4 py-2 bg-brand-accent/20 border border-brand-accent hover:bg-brand-accent text-xs rounded-lg text-white font-medium transition-colors cursor-pointer">Indigo</button>
+                                <button onclick="selectStickerBg('#06B6D4')" class="px-4 py-2 bg-cyan-500/20 border border-cyan-500 hover:bg-cyan-500 text-xs rounded-lg text-white font-medium transition-colors cursor-pointer">Cyan</button>
+                                <button onclick="selectStickerBg('#10B981')" class="px-4 py-2 bg-emerald-500/20 border border-emerald-500 hover:bg-emerald-500 text-xs rounded-lg text-white font-medium transition-colors cursor-pointer">Emerald</button>
+                                <button onclick="selectStickerBg('#f43f5e')" class="px-4 py-2 bg-rose-500/20 border border-rose-500 hover:bg-rose-500 text-xs rounded-lg text-white font-medium transition-colors cursor-pointer">Rose</button>
+                            </div>
+                        </div>
+
+                        <!-- Pricing Summary & Custom Cart Push Button -->
+                        <div class="pt-6 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs text-neutral-500 font-medium">Bespoke Production (Set up included)</div>
+                                <div class="text-2xl font-display font-bold text-white">$75.00 <span class="text-xs text-neutral-400 font-normal">per custom copy</span></div>
+                            </div>
+                            <button onclick="addCustomVinylToCart()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-accent/20 cursor-pointer">
+                                <i class="fa-solid fa-compact-disc animate-spin-slow"></i> Order Custom Pressing
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy & Quality Features -->
+    <section id="features" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">TEMPO BENCHMARKS</span>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Why Audiophiles Choose Us</h2>
+                <p class="text-neutral-400">Crafting immersive acoustic landscapes with rigorous benchmarks and absolute attention to signal path integrity.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Feature 1 -->
+                <div class="bg-brand-card border border-white/5 rounded-2xl p-8 hover:border-brand-accent/20 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 text-brand-accent flex items-center justify-center text-xl mb-6 group-hover:bg-brand-accent group-hover:text-white transition-all">
+                        <i class="fa-solid fa-guitar"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Pristine Signal Testing</h3>
+                    <p class="text-neutral-400 font-light text-sm leading-relaxed">Each audio console passes extensive visual and electrical path tests to ensure minimum distortion and standard analog response specs.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="bg-brand-card border border-white/5 rounded-2xl p-8 hover:border-brand-accent/20 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 text-brand-accent flex items-center justify-center text-xl mb-6 group-hover:bg-brand-accent group-hover:text-white transition-all">
+                        <i class="fa-solid fa-circle-nodes"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Ultra Low Resonance</h3>
+                    <p class="text-neutral-400 font-light text-sm leading-relaxed">Cabinet builds and customized heavy-weight records minimize room resonances and guarantee pure, immersive bass feedback.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="bg-brand-card border border-white/5 rounded-2xl p-8 hover:border-brand-accent/20 transition-all group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 text-brand-accent flex items-center justify-center text-xl mb-6 group-hover:bg-brand-accent group-hover:text-white transition-all">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Sustainable Lathe Cuts</h3>
+                    <p class="text-neutral-400 font-light text-sm leading-relaxed">We optimize our lathe cutting procedures to limit chemical waste, and utilize recycled high-fidelity PVC polymers for all custom pressings.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Artist Testimonials section -->
+    <section class="py-24 bg-brand-dark/50 relative border-t border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-5">
+                    <span class="text-brand-accent font-semibold tracking-widest text-xs uppercase block mb-3">ARTIST SPOTLIGHT</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl text-white mb-6">Loved by Top Wave Producers</h2>
+                    <p class="text-neutral-400 font-light leading-relaxed mb-8">
+                        "TEMPO's synthesizer console provides instant creative feedback. The filter resonance is thick and raw, perfectly simulating early vintage boards but built for modern studio environments. It's a key element in my tracks."
+                    </p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full overflow-hidden bg-neutral-800">
+                            <!-- High quality portrait -->
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Artist Portrait" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <div class="font-bold text-white">Elena Vance (KOSMØS)</div>
+                            <div class="text-xs text-brand-accent">Synthwave Composer & Sound Designer</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dynamic newsletter subscription card -->
+                <div class="lg:col-span-7">
+                    <div class="bg-brand-card border border-white/10 rounded-3xl p-8 md:p-12 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-brand-accent/10 rounded-full blur-2xl"></div>
+                        
+                        <div class="relative z-10">
+                            <h3 class="font-display font-bold text-2xl text-white mb-2">Get 10% Off Your First Order</h3>
+                            <p class="text-neutral-400 text-sm mb-8">Subscribe to the TEMPO newsletter list for audio drops, limited synth production schedules, and artist preset packs.</p>
+                            
+                            <!-- Custom Action Form with Alert Fallback Avoidance -->
+                            <div id="newsletter-form-container">
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <input type="email" id="newsletter-email" placeholder="Enter your email address..." class="flex-1 bg-brand-black/80 border border-white/10 rounded-xl px-5 py-3.5 text-sm text-white focus:outline-none focus:border-brand-accent transition-all">
+                                    <button onclick="handleNewsletterSubmit()" class="px-6 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentLight text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer">
+                                        Subscribe Now <i class="fa-solid fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                                <span class="text-xs text-neutral-500 mt-3 block">We protect your privacy. unsubscribe whenever you wish.</span>
+                            </div>
+                            <!-- Success Message Panel -->
+                            <div id="newsletter-success" class="hidden p-6 rounded-2xl border border-brand-neonGreen/30 bg-brand-neonGreen/10 text-brand-neonGreen text-center">
+                                <i class="fa-solid fa-circle-check text-2xl mb-2"></i>
+                                <h4 class="font-bold font-display text-lg">You are on the List!</h4>
+                                <p class="text-xs text-neutral-300 mt-1">We've dispatched your 10% discount promo coupon code to your mailbox.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sliding Cart Sidebar Drawer -->
+    <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-brand-card shadow-2xl border-l border-white/10 z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between">
+        
+        <!-- Cart Header -->
+        <div class="p-6 border-b border-white/5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shopping-bag text-brand-accent text-lg"></i>
+                <h3 class="font-display font-bold text-lg text-white">Your Cart (<span id="cart-count">0</span>)</h3>
+            </div>
+            <button onclick="toggleCart()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Cart Items List Container -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <!-- Dynamic Cart Items injected here -->
+            <div class="flex flex-col items-center justify-center h-full text-center text-neutral-500 py-12" id="empty-cart-view">
+                <i class="fa-solid fa-compact-disc text-4xl mb-4 animate-spin-slow text-neutral-600"></i>
+                <p class="font-semibold text-sm text-neutral-400">Your cart is currently empty</p>
+                <p class="text-xs mt-1">Pick a stunning synth or analog disc below to proceed!</p>
+                <button onclick="toggleCart(); scrollToSection('shop')" class="mt-6 px-4 py-2 rounded-lg bg-white/5 text-xs text-brand-accentLight border border-white/10 font-bold hover:bg-brand-accent/10 transition-colors">Start Shopping</button>
+            </div>
+        </div>
+
+        <!-- Cart Footer Checkout summary -->
+        <div class="p-6 border-t border-white/5 bg-brand-black/50 space-y-4">
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs text-neutral-400">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">$0.00</span>
+                </div>
+                <div class="flex items-center justify-between text-xs text-neutral-400">
+                    <span>Shipping</span>
+                    <span class="text-brand-neonGreen">FREE</span>
+                </div>
+                <div class="flex items-center justify-between text-sm font-bold text-white pt-2 border-t border-white/5">
+                    <span>Total Bill</span>
+                    <span id="cart-total" class="text-brand-neonCyan">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Custom Checkout Button -->
+            <button onclick="triggerCheckout()" id="checkout-btn" disabled class="w-full py-4 rounded-xl bg-gradient-to-r from-neutral-800 to-neutral-700 text-neutral-400 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-not-allowed">
+                Secure Checkout <i class="fa-solid fa-lock"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Background dark overlay for Sidebar Drawer -->
+    <div id="cart-backdrop" onclick="toggleCart()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden transition-opacity duration-300"></div>
+
+    <!-- CUSTOM TOAST FEEDBACK NOTIFICATIONS (Strict Alert Avoidance) -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 max-w-sm w-full bg-brand-card border border-white/10 p-4 rounded-xl shadow-2xl flex items-center gap-3">
+        <div id="toast-icon-wrapper" class="w-10 h-10 rounded-lg flex items-center justify-center text-lg"></div>
+        <div class="flex-1">
+            <h5 id="toast-title" class="font-bold text-xs text-white uppercase tracking-wider"></h5>
+            <p id="toast-msg" class="text-xs text-neutral-400 mt-0.5"></p>
+        </div>
+        <button onclick="dismissToast()" class="text-neutral-500 hover:text-white transition-colors">
+            <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="bg-brand-black border-t border-white/5 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
+                
+                <!-- Col 1: Brand Info -->
+                <div class="md:col-span-4 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-accent to-brand-neonCyan flex items-center justify-center">
+                            <i class="fa-solid fa-wave-square text-white text-lg"></i>
+                        </div>
+                        <span class="font-display font-bold text-2xl tracking-wider text-white">TEMPO</span>
+                    </div>
+                    <p class="text-neutral-500 text-sm leading-relaxed font-light">
+                        Premium hand-crafted analog synthesizer gear, state-of-the-art reference listening headphones, custom vinyl pressing, and boutique audio designs built for pristine acoustics.
+                    </p>
+                    <div class="flex items-center gap-4 text-neutral-400">
+                        <a href="#" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-instagram text-lg"></i></a>
+                        <a href="#" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-youtube text-lg"></i></a>
+                        <a href="#" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-vimeo text-lg"></i></a>
+                        <a href="#" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-soundcloud text-lg"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Store links -->
+                <div class="md:col-span-2">
+                    <h4 class="font-display font-bold text-sm text-white mb-6 uppercase tracking-wider">Catalog</h4>
+                    <ul class="space-y-3.5 text-sm text-neutral-400 font-light">
+                        <li><a href="#shop" class="hover:text-white transition-colors">Synthesizers</a></li>
+                        <li><a href="#shop" class="hover:text-white transition-colors">Vinyl Records</a></li>
+                        <li><a href="#shop" class="hover:text-white transition-colors">Headphones</a></li>
+                        <li><a href="#shop" class="hover:text-white transition-colors">Turntables</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Studio links -->
+                <div class="md:col-span-2">
+                    <h4 class="font-display font-bold text-sm text-white mb-6 uppercase tracking-wider">Interactive</h4>
+                    <ul class="space-y-3.5 text-sm text-neutral-400 font-light">
+                        <li><a href="#synth-lab" class="hover:text-white transition-colors">Live Synth Lab</a></li>
+                        <li><a href="#customizer" class="hover:text-white transition-colors">Customizer Studio</a></li>
+                        <li><a href="#features" class="hover:text-white transition-colors">Benchmarks</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Customer Support -->
+                <div class="md:col-span-4">
+                    <h4 class="font-display font-bold text-sm text-white mb-6 uppercase tracking-wider">Boutique Head Office</h4>
+                    <ul class="space-y-3.5 text-sm text-neutral-400 font-light">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-location-dot text-brand-accent mt-1"></i>
+                            <span>788 Audio Wave Blvd, Suite 10, <br>San Francisco, CA 94107</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-phone text-brand-accent"></i>
+                            <span>+1 (415) 555-0199</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-envelope text-brand-accent"></i>
+                            <span>support@temposounds.com</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Legals -->
+            <div class="pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 font-light">
+                <div>&copy; 2026 TEMPO Sound Lab Inc. All rights reserved. Built with love for real audiophiles.</div>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Cookie Preferences</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /*******************************************************
+         * GLOBAL STATE & CART LOGIC
+         *******************************************************/
+        let cart = [];
+        let isCartOpen = false;
+        let isMobileMenuOpen = false;
+
+        // Custom Vinyl Configurator state
+        let vinylConfig = {
+            color: '#0d0d0d',
+            colorName: 'Deep Slate Black',
+            title: 'My Track Album',
+            genre: 'ELECTRONIC',
+            stickerBg: '#8B5CF6'
+        };
+        let vinylSpinning = true;
+
+        // Toggle Shopping Cart slide out drawer
+        function toggleCart() {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            
+            isCartOpen = !isCartOpen;
+            if (isCartOpen) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // Toggle Responsive Mobile Navigation dropdown menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            
+            isMobileMenuOpen = !isMobileMenuOpen;
+            if (isMobileMenuOpen) {
+                menu.classList.remove('hidden');
+                icon.className = 'fa-solid fa-xmark text-lg';
+            } else {
+                menu.classList.add('hidden');
+                icon.className = 'fa-solid fa-bars-staggered text-lg';
+            }
+        }
+
+        // Smooth Scroll utilities
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Add regular products to active cart state array
+        function addToCart(id, name, price, imageUrl) {
+            // Check if item exists in current list
+            const existingItem = cart.find(item => item.id === id && item.isCustom === false);
+            
+            if (existingItem) {
+                existingItem.qty++;
+            } else {
+                cart.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    img: imageUrl,
+                    qty: 1,
+                    isCustom: false
+                });
+            }
+
+            updateCartUI();
+            showNotification('Item Added', `"${name}" added successfully to your shopping bag.`, 'success');
+        }
+
+        // Add lathe cut vinyl configurations directly to shopping cart
+        function addCustomVinylToCart() {
+            const customItemId = Date.now(); // Unique ID for each customized disc
+            const customName = `Custom Wax LP: "${vinylConfig.title}"`;
+            
+            cart.push({
+                id: customItemId,
+                name: customName,
+                price: 75.00,
+                img: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&w=150&q=80',
+                qty: 1,
+                isCustom: true,
+                details: {
+                    colorName: vinylConfig.colorName,
+                    genre: vinylConfig.genre,
+                    colorCode: vinylConfig.color
+                }
+            });
+
+            updateCartUI();
+            showNotification('Custom Order Added', `Bespoke vinyl record "${vinylConfig.title}" successfully designed.`, 'customizer');
+        }
+
+        // Remove item from cart array
+        function removeFromCart(id, isCustom) {
+            cart = cart.filter(item => !(item.id === id && item.isCustom === isCustom));
+            updateCartUI();
+            showNotification('Item Removed', 'The item has been removed from your shopping cart.', 'danger');
+        }
+
+        // Adjust Quantities in Cart
+        function updateQty(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.qty += change;
+                if (item.qty <= 0) {
+                    removeFromCart(id, item.isCustom);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        // Render Cart UI dynamically based on states
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartBadge = document.getElementById('cart-badge');
+            const cartCountLabel = document.getElementById('cart-count');
+            const subtotalLabel = document.getElementById('cart-subtotal');
+            const totalLabel = document.getElementById('cart-total');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            let totalItems = 0;
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-center text-neutral-500 py-12" id="empty-cart-view">
+                        <i class="fa-solid fa-compact-disc text-4xl mb-4 animate-spin-slow text-neutral-600"></i>
+                        <p class="font-semibold text-sm text-neutral-400">Your cart is currently empty</p>
+                        <p class="text-xs mt-1">Pick a stunning synth or analog disc below to proceed!</p>
+                        <button onclick="toggleCart(); scrollToSection('shop')" class="mt-6 px-4 py-2 rounded-lg bg-white/5 text-xs text-brand-accentLight border border-white/10 font-bold hover:bg-brand-accent/10 transition-colors">Start Shopping</button>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+                checkoutBtn.className = "w-full py-4 rounded-xl bg-neutral-800 text-neutral-400 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-not-allowed";
+            } else {
+                let html = '<div class="space-y-4">';
+                cart.forEach(item => {
+                    totalItems += item.qty;
+                    const itemTotal = item.price * item.qty;
+                    subtotal += itemTotal;
+
+                    html += `
+                        <div class="flex items-center gap-4 bg-white/5 p-3 rounded-xl border border-white/5">
+                            <div class="w-16 h-16 rounded-lg bg-neutral-900 overflow-hidden flex-shrink-0">
+                                <img src="${item.img}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-white text-xs font-semibold truncate uppercase tracking-wide">${item.name}</h4>
+                                <p class="text-[11px] text-neutral-400 mt-0.5">${item.isCustom ? `Custom wax: ${item.details.colorName}` : 'In Stock'}</p>
+                                <div class="flex items-center justify-between mt-2">
+                                    <div class="flex items-center gap-2 border border-white/10 rounded px-2 py-0.5">
+                                        <button onclick="updateQty(${item.id}, -1)" class="text-neutral-400 hover:text-white text-xs font-bold">-</button>
+                                        <span class="text-xs text-white font-bold px-1">${item.qty}</span>
+                                        <button onclick="updateQty(${item.id}, 1)" class="text-neutral-400 hover:text-white text-xs font-bold">+</button>
+                                    </div>
+                                    <span class="text-brand-accentLight text-sm font-bold font-display">$${itemTotal.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            <button onclick="removeFromCart(${item.id}, ${item.isCustom})" class="p-2 text-neutral-500 hover:text-rose-400 transition-colors">
+                                <i class="fa-solid fa-trash-can text-sm"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                cartItemsContainer.innerHTML = html;
+                checkoutBtn.disabled = false;
+                checkoutBtn.className = "w-full py-4 rounded-xl bg-brand-accent hover:bg-brand-accentLight hover:shadow-lg hover:shadow-brand-accent/20 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer";
+            }
+
+            // Update badge counts and pricing
+            cartCountLabel.textContent = totalItems;
+            if (totalItems > 0) {
+                cartBadge.textContent = totalItems;
+                cartBadge.classList.remove('scale-0');
+                cartBadge.classList.add('scale-100');
+            } else {
+                cartBadge.classList.remove('scale-100');
+                cartBadge.classList.add('scale-0');
+            }
+
+            subtotalLabel.textContent = `$${subtotal.toFixed(2)}`;
+            totalLabel.textContent = `$${subtotal.toFixed(2)}`;
+        }
+
+        // Custom filter selector tabs for dynamic products list
+        function filterProducts(category) {
+            const tabs = ['all', 'hardware', 'accessories', 'vinyls'];
+            const cards = document.querySelectorAll('.product-card');
+
+            // Reset tabs
+            tabs.forEach(tab => {
+                const btn = document.getElementById(`filter-${tab}`);
+                if (tab === category) {
+                    btn.className = "px-5 py-2.5 rounded-full text-sm font-semibold bg-brand-accent text-white border border-brand-accent transition-all";
+                } else {
+                    btn.className = "px-5 py-2.5 rounded-full text-sm font-semibold bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/5 hover:border-white/10 transition-all";
+                }
+            });
+
+            // Filter cards with animations
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                if (category === 'all' || cardCategory === category) {
+                    card.style.display = 'flex';
+                    setTimeout(() => { card.style.opacity = '1'; }, 50);
+                } else {
+                    card.style.opacity = '0';
+                    setTimeout(() => { card.style.display = 'none'; }, 300);
+                }
+            });
+        }
+
+        // Custom alert and notification popups
+        function showNotification(title, message, type) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon-wrapper');
+            const toastTitle = document.getElementById('toast-title');
+            const toastMsg = document.getElementById('toast-msg');
+
+            // Set background color theme based on action
+            if (type === 'success') {
+                toastIcon.className = "w-10 h-10 rounded-lg flex items-center justify-center text-lg bg-emerald-500/15 text-emerald-400";
+                toastIcon.innerHTML = `<i class="fa-solid fa-cart-shopping"></i>`;
+            } else if (type === 'danger') {
+                toastIcon.className = "w-10 h-10 rounded-lg flex items-center justify-center text-lg bg-rose-500/15 text-rose-400";
+                toastIcon.innerHTML = `<i class="fa-solid fa-trash-can"></i>`;
+            } else if (type === 'customizer') {
+                toastIcon.className = "w-10 h-10 rounded-lg flex items-center justify-center text-lg bg-brand-accent/20 text-brand-accentLight";
+                toastIcon.innerHTML = `<i class="fa-solid fa-compact-disc animate-spin-slow"></i>`;
+            } else {
+                toastIcon.className = "w-10 h-10 rounded-lg flex items-center justify-center text-lg bg-brand-neonCyan/15 text-brand-neonCyan";
+                toastIcon.innerHTML = `<i class="fa-solid fa-bell"></i>`;
+            }
+
+            toastTitle.textContent = title;
+            toastMsg.textContent = message;
+
+            // Slide Toast into view
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            // Auto dismiss toast
+            setTimeout(() => {
+                dismissToast();
+            }, 4500);
+        }
+
+        function dismissToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('translate-y-20', 'opacity-0');
+        }
+
+        // Custom Newsletter submit
+        function handleNewsletterSubmit() {
+            const emailInput = document.getElementById('newsletter-email');
+            const successDiv = document.getElementById('newsletter-success');
+            const formDiv = document.getElementById('newsletter-form-container');
+
+            if (!emailInput.value || !emailInput.value.includes('@')) {
+                showNotification('Invalid Email', 'Please provide a valid email address to proceed.', 'danger');
+                return;
+            }
+
+            formDiv.classList.add('hidden');
+            successDiv.classList.remove('hidden');
+            showNotification('Subscription Active', 'Thank you for subscribing to TEMPO drops.', 'info');
+        }
+
+        // Checkout simulation handling
+        function triggerCheckout() {
+            showNotification('Processing Checkout', 'Connecting to the TEMPO Secure Gateway...', 'info');
+            setTimeout(() => {
+                cart = [];
+                updateCartUI();
+                toggleCart();
+                showNotification('Order Completed!', 'Thank you! Your payment was verified and invoice has been compiled.', 'success');
+            }, 2500);
+        }
+
+        /*******************************************************
+         * DYNAMIC VINYL CUSTOMIZER LOGIC
+         *******************************************************/
+        function selectVinylColor(color, colorName) {
+            vinylConfig.color = color;
+            vinylConfig.colorName = colorName;
+            
+            // Apply visual updates
+            const disc = document.getElementById('custom-vinyl-disc');
+            disc.style.backgroundColor = color;
+            
+            // Adjust borders for selection indicator feedback
+            const colorButtons = document.querySelectorAll('#customizer button[title]');
+            colorButtons.forEach(btn => {
+                if (btn.getAttribute('title') === colorName) {
+                    btn.classList.add('border-brand-accent');
+                    btn.classList.remove('border-transparent');
+                } else {
+                    btn.classList.add('border-transparent');
+                    btn.classList.remove('border-brand-accent');
+                }
+            });
+
+            document.getElementById('current-color-desc').textContent = `Selected: ${colorName}`;
+        }
+
+        function updateVinylLabel() {
+            const labelInput = document.getElementById('vinyl-input-title');
+            const genreSelect = document.getElementById('vinyl-input-genre');
+
+            const previewTitle = document.getElementById('vinyl-preview-title');
+            const previewGenre = document.getElementById('vinyl-preview-genre');
+
+            vinylConfig.title = labelInput.value || 'My Album';
+            vinylConfig.genre = genreSelect.value;
+
+            previewTitle.textContent = vinylConfig.title;
+            previewGenre.textContent = vinylConfig.genre;
+        }
+
+        function selectStickerBg(color) {
+            vinylConfig.stickerBg = color;
+            const sticker = document.getElementById('custom-vinyl-sticker');
+            sticker.style.backgroundColor = color;
+        }
+
+        function toggleVinylSpin() {
+            vinylSpinning = !vinylSpinning;
+            const disc = document.getElementById('custom-vinyl-disc');
+            const spinBtnText = document.getElementById('vinyl-spin-text');
+            const spinBtnIcon = document.getElementById('vinyl-spin-icon');
+
+            if (vinylSpinning) {
+                disc.classList.add('animate-spin-slow');
+                spinBtnText.textContent = "Pause Rotation";
+                spinBtnIcon.className = "fa-solid fa-pause mr-1.5";
+            } else {
+                disc.classList.remove('animate-spin-slow');
+                spinBtnText.textContent = "Start Rotation";
+                spinBtnIcon.className = "fa-solid fa-play mr-1.5";
+            }
+        }
+
+
+        /*******************************************************
+         * WEB AUDIO API INTERACTIVE SYNTH LAB LOGIC
+         *******************************************************/
+        let audioContext = null;
+        let activeOscillator = null;
+        let activeGainNode = null;
+        let oscillatorType = 'triangle'; // Default rich synth sound
+        let synthVolume = 0.5; // Default volume slider set to 50%
+        let synthRelease = 0.4; // Decay / envelope release
+        let analyser = null;
+        let visualizerCanvas = null;
+        let canvasCtx = null;
+        let animationFrameId = null;
+
+        // Init Web Audio context
+        function initAudioContext() {
+            if (audioContext) return; // Already setup
+
+            try {
+                // Multi-browser compatibility
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass();
+                
+                // Set Analyser
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                
+                // Initialize visualizer rendering loop
+                initVisualizerCanvas();
+
+                // Update navbar dot & visual metrics
+                document.getElementById('audio-indicator-dot').className = "w-2.5 h-2.5 rounded-full bg-brand-neonGreen";
+                document.getElementById('audio-indicator-text').textContent = "Synth Lab Online";
+                
+                showNotification('Synth Lab Online', 'Analog audio engine compiled successfully! Use keys to sound.', 'info');
+            } catch (e) {
+                showNotification('Web Audio Failed', 'Could not initialize Audio Context in this web browser.', 'danger');
+            }
+        }
+
+        function setWaveform(type) {
+            oscillatorType = type;
+            
+            // Adjust buttons color feedback
+            const types = ['sine', 'triangle', 'sawtooth', 'square'];
+            types.forEach(wType => {
+                const btn = document.getElementById(`wave-${wType}`);
+                if (wType === type) {
+                    btn.className = "py-2.5 rounded-xl border border-brand-accent bg-brand-accent text-xs font-semibold text-white flex flex-col items-center gap-1 cursor-pointer";
+                } else {
+                    btn.className = "py-2.5 rounded-xl border border-white/10 bg-white/5 text-xs font-semibold text-white hover:bg-brand-accent hover:border-brand-accent transition-all duration-300 flex flex-col items-center gap-1 cursor-pointer";
+                }
+            });
+
+            showNotification('Oscillator Shifted', `Waveform configured to: ${type.toUpperCase()}`, 'info');
+        }
+
+        function updateVolume(val) {
+            synthVolume = val / 100;
+            document.getElementById('vol-display').textContent = `${val}%`;
+        }
+
+        function updateRelease(val) {
+            synthRelease = val / 100;
+            document.getElementById('decay-display').textContent = `${synthRelease.toFixed(2)}s`;
+        }
+
+        // Play synth note using oscillators & envelope levels
+        function playNote(freq, noteName) {
+            if (!audioContext) {
+                initAudioContext();
+            }
+
+            // Resume context if suspended
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            // Stop previous active oscillator to avoid piling notes
+            if (activeOscillator) {
+                try { activeOscillator.stop(); } catch(e){}
+            }
+
+            // Create oscillators & Gain nodes
+            activeOscillator = audioContext.createOscillator();
+            activeGainNode = audioContext.createGain();
+
+            activeOscillator.type = oscillatorType;
+            activeOscillator.frequency.value = freq;
+
+            // Simple synthesizer attack envelope
+            const now = audioContext.currentTime;
+            activeGainNode.gain.setValueAtTime(0, now);
+            activeGainNode.gain.linearRampToValueAtTime(synthVolume, now + 0.05); // Rapid Attack
+
+            // Connect routing path
+            activeOscillator.connect(activeGainNode);
+            activeGainNode.connect(analyser);
+            analyser.connect(audioContext.destination);
+
+            activeOscillator.start();
+
+            // Render note overlay updates
+            const tipText = document.getElementById('synth-tip-text');
+            const noteDisplay = document.getElementById('curr-note-display');
+            
+            tipText.classList.add('hidden');
+            noteDisplay.classList.remove('hidden');
+            noteDisplay.textContent = `${noteName} (${freq.toFixed(1)} Hz)`;
+        }
+
+        function stopNote() {
+            if (!activeOscillator || !activeGainNode) return;
+
+            const now = audioContext.currentTime;
+            // Decay / release duration integration
+            activeGainNode.gain.cancelScheduledValues(now);
+            activeGainNode.gain.setValueAtTime(activeGainNode.gain.value, now);
+            activeGainNode.gain.exponentialRampToValueAtTime(0.0001, now + synthRelease);
+            
+            const oscToStop = activeOscillator;
+            setTimeout(() => {
+                try { oscToStop.stop(); } catch(e){}
+            }, synthRelease * 1000 + 100);
+
+            activeOscillator = null;
+
+            // Reset UI Note Display
+            document.getElementById('synth-tip-text').classList.remove('hidden');
+            document.getElementById('curr-note-display').classList.add('hidden');
+        }
+
+        // Setup real-time dynamic Canvas Audio Visualizer
+        function initVisualizerCanvas() {
+            visualizerCanvas = document.getElementById('synth-visualizer');
+            canvasCtx = visualizerCanvas.getContext('2d');
+            
+            // Adjust canvas to fit bounds
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            drawVisualizer();
+        }
+
+        function resizeCanvas() {
+            if (visualizerCanvas) {
+                visualizerCanvas.width = visualizerCanvas.parentElement.clientWidth;
+                visualizerCanvas.height = visualizerCanvas.parentElement.clientHeight;
+            }
+        }
+
+        // Loop wave renderer
+        function drawVisualizer() {
+            if (!visualizerCanvas || !canvasCtx) return;
+
+            animationFrameId = requestAnimationFrame(drawVisualizer);
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            const width = visualizerCanvas.width;
+            const height = visualizerCanvas.height;
+
+            // Background refresh clearing
+            canvasCtx.fillStyle = 'rgba(10, 10, 12, 0.4)'; // Smooth fade trace
+            canvasCtx.fillRect(0, 0, width, height);
+
+            canvasCtx.lineWidth = 3;
+            // Nice gradient visualizer wave
+            const gradient = canvasCtx.createLinearGradient(0, 0, width, 0);
+            gradient.addColorStop(0, '#8B5CF6'); // Electric Purple
+            gradient.addColorStop(0.5, '#06B6D4'); // Cyan
+            gradient.addColorStop(1, '#10B981'); // Emerald Green
+            
+            canvasCtx.strokeStyle = gradient;
+            canvasCtx.beginPath();
+
+            const sliceWidth = width / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = (v * height) / 2;
+
+                if (i === 0) {
+                    canvasCtx.moveTo(x, y);
+                } else {
+                    canvasCtx.lineTo(x, y);
+                }
+
+                x += sliceWidth;
+            }
+
+            canvasCtx.lineTo(width, height / 2);
+            canvasCtx.stroke();
+        }
+
+        // Quick automatic sound preview for validation on startup
+        function triggerQuickSynthPreview() {
+            if (!audioContext) {
+                initAudioContext();
+            }
+
+            // Sequence of simple triadic chord notes
+            const sequence = [
+                { f: 261.63, n: 'C4', d: 200 },
+                { f: 329.63, n: 'E4', d: 400 },
+                { f: 392.00, n: 'G4', d: 600 },
+                { f: 523.25, n: 'C5', d: 800 }
+            ];
+
+            sequence.forEach(step => {
+                setTimeout(() => {
+                    playNote(step.f, step.n);
+                    setTimeout(() => {
+                        stopNote();
+                    }, 150);
+                }, step.d);
+            });
+        }
+    </script>
+</body>
+</html>
